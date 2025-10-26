@@ -1,112 +1,182 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+        import React, { useState } from "react";
+       import { View, Text, StyleSheet, TouchableOpacity, FlatList, SafeAreaView } from "react-native";
 
-export default function TabTwoScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+        const CartScreen = () => {
+         const [cartItems, setCartItems] = useState([
+           { id: "1", name: "Item name", price: 750, quantity: 1 },
+            { id: "2", name: "Item name", price: 750, quantity: 1 },
+             { id: "3", name: "Item name", price: 750, quantity: 1 },
+          ]);
+
+          const handleIncrease = (id) => {
+          setCartItems((prev) =>
+            prev.map((item) =>
+              item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+           )
+          );
+         };
+
+          const handleDecrease = (id) => {
+            setCartItems((prev) =>
+           prev.map((item) =>
+             item.id === id && item.quantity > 1
+                ? { ...item, quantity: item.quantity - 1 }
+               : item
+            )
+          );
+          };
+
+        const total = cartItems.reduce(
+        (acc, item) => acc + item.price * item.quantity,
+           0
+          );
+
+           const renderItem = ({ item }) => (
+            <View style={styles.itemContainer}>
+             <View style={styles.imagePlaceholder} />
+               <View style={styles.itemDetails}>
+              <Text style={styles.itemName}>{item.name}</Text>
+              <Text style={styles.itemPrice}>${item.price}</Text>
+                <View style={styles.quantityContainer}>
+                 <TouchableOpacity
+                  style={styles.qtyButton}
+                   onPress={() => handleDecrease(item.id)}
+                  >
+                    <Text style={styles.qtyText}>-</Text>
+                 </TouchableOpacity>
+                 <Text style={styles.qtyCount}>{item.quantity}</Text>
+                   <TouchableOpacity
+            style={styles.qtyButton}
+                onPress={() => handleIncrease(item.id)}
+          >
+            <Text style={styles.qtyText}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
   );
-}
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.header}>My cart</Text>
+
+      <FlatList
+        data={cartItems}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={{ paddingBottom: 100 }}
+      />
+
+      <View style={styles.totalContainer}>
+        <Text style={styles.totalText}>Total</Text>
+        <Text style={styles.totalAmount}>${total}</Text>
+      </View>
+
+      <TouchableOpacity style={styles.payButton}>
+        <Text style={styles.payText}>PAY NOW</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
+  );
+};
+
+export default CartScreen;
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    backgroundColor: "#0B1221", // dark navy background
+    paddingHorizontal: 20,
   },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+  header: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#fff",
+    marginTop: 20,
+    marginBottom: 20,
+    textAlign: "center",
+  },
+  itemContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#1E2636",
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 15,
+  },
+  imagePlaceholder: {
+    width: 60,
+    height: 60,
+    backgroundColor: "#2E3A59",
+    borderRadius: 8,
+  },
+  itemDetails: {
+    flex: 1,
+    marginLeft: 15,
+  },
+  itemName: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  itemPrice: {
+    color: "#aaa",
+    marginTop: 4,
+    marginBottom: 8,
+  },
+  quantityContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  qtyButton: {
+    backgroundColor: "#2E3A59",
+    borderRadius: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  qtyText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  qtyCount: {
+    color: "#fff",
+    marginHorizontal: 10,
+    fontSize: 16,
+  },
+  totalContainer: {
+    backgroundColor: "#1E2636",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 15,
+    borderRadius: 10,
+    position: "absolute",
+    bottom: 80,
+    left: 20,
+    right: 20,
+  },
+  totalText: {
+    color: "#aaa",
+    fontSize: 16,
+  },
+  totalAmount: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 18,
+  },
+  payButton: {
+    backgroundColor: "#007BFF",
+    borderRadius: 10,
+    padding: 15,
+    alignItems: "center",
+    position: "absolute",
+    bottom: 20,
+    left: 20,
+    right: 20,
+  },
+  payText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
